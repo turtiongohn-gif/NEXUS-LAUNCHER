@@ -14,6 +14,9 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -98,7 +101,10 @@ class GameInstaller(private val filesDirectory: File) {
             relativePath = "versions/${version.id}/${version.id}.jar",
             sha1 = client.optString("sha1")
         )
-        val allItems = listOf(clientItem) + libraryArtifacts + assetItems
+        // Asset indexes can reference one content hash from multiple logical names.
+        // Objects are stored by hash, so each destination must be downloaded only once.
+        val allItems = (listOf(clientItem) + libraryArtifacts + assetItems)
+            .distinctBy { it.relativePath }
         val totalFiles = allItems.size
         val completed = AtomicInteger(0)
         val bytes = AtomicLong(0L)
@@ -184,14 +190,30 @@ class GameInstaller(private val filesDirectory: File) {
             if (item.sha1.isNotBlank() && actualHash != item.sha1.lowercase()) {
                 error("SHA-1 mismatch for ${destination.name}")
             }
-            if (destination.exists()) destination.delete()
-            check(temporary.renameTo(destination)) { "Could not finalize ${destination.name}" }
+            finalizeFile(temporary, destination)
             count
         } catch (error: Exception) {
             temporary.delete()
             throw error
         } finally {
             connection.disconnect()
+        }
+    }
+
+    private fun finalizeFile(temporary: File, destination: File) {
+        try {
+            Files.move(
+                temporary.toPath(),
+                destination.toPath(),
+                StandardCopyOption.REPLACE_EXISTING,
+                StandardCopyOption.ATOMIC_MOVE
+            )
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(
+                temporary.toPath(),
+                destination.toPath(),
+                StandardCopyOption.REPLACE_EXISTING
+            )
         }
     }
 
