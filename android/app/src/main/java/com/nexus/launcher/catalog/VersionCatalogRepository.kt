@@ -93,7 +93,7 @@ class VersionCatalogRepository {
         val minor = parts[1]
         val patch = parts.getOrNull(2)
         val family = when {
-            minor == "20" && patch in setOf("1", "2", "4") -> "20.$patch."
+            minor == "20" && patch != null && patch in setOf("1", "2", "4") -> "20.$patch."
             minor == "21" && patch != null -> "21.$patch."
             minor == "21" && patch == null -> "21."
             else -> return emptyList()
