@@ -17,6 +17,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,10 +33,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.nexus.launcher.catalog.GameVersion
+import com.nexus.launcher.catalog.InstallProgress
 import com.nexus.launcher.catalog.Loader
 import com.nexus.launcher.catalog.LoaderBuild
 import com.nexus.launcher.catalog.VersionCatalogRepository
 import com.nexus.launcher.profiles.ProfileStore
+import com.nexus.launcher.installer.GameInstaller
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -61,6 +64,9 @@ fun CatalogAndProfiles() {
     var loadingBuilds by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var infoMessage by remember { mutableStateOf<String?>(null) }
+    var installProgress by remember { mutableStateOf<InstallProgress?>(null) }
+    var installing by remember { mutableStateOf(false) }
+    var installMessage by remember { mutableStateOf<String?>(null) }
 
     fun refreshVersions() {
         scope.launch {
@@ -190,6 +196,56 @@ fun CatalogAndProfiles() {
             }
         } else {
             Text("Vanilla не требует отдельного загрузчика.", color = Color(0xFFB7C5E2))
+        }
+
+        if (selectedLoader == Loader.VANILLA) {
+            Button(
+                onClick = {
+                    val selected = versions.firstOrNull { it.id == selectedVersion }
+                    if (selected != null) {
+                        scope.launch {
+                            installing = true
+                            installProgress = null
+                            installMessage = null
+                            try {
+                                val result = GameInstaller(context.filesDir).install(selected) { progress ->
+                                    scope.launch { installProgress = progress }
+                                }
+                                installMessage = "Minecraft ${result.versionId} установлен. Файлов обработано: ${result.filesDownloaded}. Клиент пока не запускается: Android runtime ещё не подключён."
+                            } catch (error: Exception) {
+                                installMessage = "Ошибка установки: ${error.message ?: "неизвестная ошибка"}"
+                            } finally {
+                                installing = false
+                            }
+                        }
+                    }
+                },
+                enabled = !installing && selectedVersion.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (installing) "Установка Minecraft…" else "Установить Minecraft")
+            }
+            installProgress?.let { progress ->
+                LinearProgressIndicator(
+                    progress = { progress.fraction },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    "${progress.completedFiles}/${progress.totalFiles} файлов · ${progress.currentFile}",
+                    color = Color(0xFFB7C5E2),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            installMessage?.let {
+                Text(it, color = if (it.startsWith("Ошибка")) Color(0xFFFF9B9B) else Color(0xFF9BCFB5),
+                    style = MaterialTheme.typography.bodySmall)
+            }
+        } else {
+            Text(
+                "Установка ${selectedLoader.label} будет добавлена отдельным шагом. Сейчас доступен каталог версий загрузчика.",
+                color = Color(0xFFB7C5E2),
+                style = MaterialTheme.typography.bodySmall
+            )
         }
 
         errorMessage?.let { Text(it, color = Color(0xFFFF9B9B), style = MaterialTheme.typography.bodySmall) }
