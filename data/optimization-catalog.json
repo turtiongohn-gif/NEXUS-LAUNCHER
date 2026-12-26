@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "status": "starter-catalog",
+  "policy": "Recommendations only. Do not auto-install until exact Minecraft version, loader, game environment, mod dependencies, and distribution source have been validated.",
+  "entries": [
+    {
+      "id": "sodium",
+      "name": "Sodium",
+      "purpose": "Rendering performance",
+      "loaders": ["fabric", "neoforge"],
+      "compatibility": "Must be resolved against the selected Minecraft version and release metadata before recommendation."
+    },
+    {
+      "id": "lithium",
+      "name": "Lithium",
+      "purpose": "Game logic optimization",
+      "loaders": ["fabric", "neoforge"],
+      "compatibility": "Must be resolved against the selected Minecraft version and release metadata before recommendation."
+    },
+    {
+      "id": "ferritecore",
+      "name": "FerriteCore",
+      "purpose": "Memory usage optimization",
+      "loaders": ["fabric", "forge", "neoforge"],
+      "compatibility": "Must be resolved against the selected Minecraft version and release metadata before recommendation."
+    }
+  ]
+}
