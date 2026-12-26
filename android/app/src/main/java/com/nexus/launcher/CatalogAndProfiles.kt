@@ -1,6 +1,5 @@
 package com.nexus.launcher
 
-import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,7 +52,8 @@ fun CatalogAndProfiles() {
     var selectedLoader by remember { mutableStateOf(Loader.VANILLA) }
     var loaderBuilds by remember { mutableStateOf<List<LoaderBuild>>(emptyList()) }
     var selectedBuild by remember { mutableStateOf<LoaderBuild?>(null) }
-    var profiles by remember { mutableStateOf(profileStore.all()) }\n    var activeProfileId by remember { mutableStateOf(profileStore.activeId()) }
+    var profiles by remember { mutableStateOf(profileStore.all()) }
+    var activeProfileId by remember { mutableStateOf(profileStore.activeId()) }
     var profileName by remember { mutableStateOf("Моя сборка") }
     var versionMenuOpen by remember { mutableStateOf(false) }
     var buildMenuOpen by remember { mutableStateOf(false) }
