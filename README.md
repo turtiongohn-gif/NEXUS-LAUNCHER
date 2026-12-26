@@ -2,7 +2,7 @@
 
 An independent Android-first Minecraft Java launcher project with an iOS companion roadmap.
 
-## Current status — 0.3.0-alpha
+## Current status — 0.4.0-alpha
 
 - Android Kotlin + Jetpack Compose interface.
 - Mojang Java version manifest reader with metadata SHA-1 validation.
@@ -13,6 +13,9 @@ An independent Android-first Minecraft Java launcher project with an iOS compani
 - Vanilla installer downloads the official client JAR, applicable library artifacts, asset index and asset objects.
 - Downloaded files are checked against Mojang-provided SHA-1 hashes and written through temporary files before finalization.
 - Install progress is surfaced in the Android UI.
+- Asset download destinations are deduplicated to avoid parallel writes to the same content-addressed file; file finalization uses an atomic move when supported.
+- Refreshed dark Liquid Glass-inspired interface, improved typography, device summary and an honest FPS measurement status panel.
+- GitHub Actions uploads the debug APK as a downloadable artifact.
 - GitHub Actions workflow builds the Android debug APK.
 
 **This is an installation milestone, not yet a playable launcher.** The app does not yet authenticate Microsoft accounts, install mod loaders, extract Android-compatible native libraries, configure an Android Java runtime, or launch Minecraft. The installer intentionally does not download desktop native classifiers because those are not Android-compatible.
