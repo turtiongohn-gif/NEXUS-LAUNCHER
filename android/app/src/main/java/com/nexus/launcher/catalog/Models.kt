@@ -26,3 +26,23 @@ data class LauncherProfile(
     val loaderVersion: String,
     val createdAt: Long
 )
+
+data class InstallProgress(
+    val completedFiles: Int,
+    val totalFiles: Int,
+    val bytesDownloaded: Long,
+    val currentFile: String
+) {
+    val fraction: Float
+        get() = if (totalFiles <= 0) 0f else
+            (completedFiles.toFloat() / totalFiles.toFloat()).coerceIn(0f, 1f)
+}
+
+data class InstalledGame(
+    val versionId: String,
+    val gameDirectory: String,
+    val mainClass: String,
+    val assetIndexId: String,
+    val librariesDirectory: String,
+    val filesDownloaded: Int
+)
