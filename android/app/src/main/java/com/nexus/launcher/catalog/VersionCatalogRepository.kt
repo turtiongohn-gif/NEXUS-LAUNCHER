@@ -1,5 +1,6 @@
 package com.nexus.launcher.catalog
 
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -33,11 +34,13 @@ class VersionCatalogRepository {
         return when (loader) {
             Loader.FABRIC -> jsonLoaderBuilds(
                 "https://meta.fabricmc.net/v2/versions/loader/$gameVersion",
-                loader
+                loader,
+                gameVersion
             ) { it.getJSONObject("loader").getString("version") }
             Loader.QUILT -> jsonLoaderBuilds(
                 "https://meta.quiltmc.org/v3/versions/loader/$gameVersion",
-                loader
+                loader,
+                gameVersion
             ) { it.getJSONObject("loader").getString("version") }
             Loader.FORGE -> forgeBuilds(gameVersion)
             Loader.NEOFORGE -> neoForgeBuilds(gameVersion)
@@ -48,13 +51,14 @@ class VersionCatalogRepository {
     private fun jsonLoaderBuilds(
         endpoint: String,
         loader: Loader,
+        gameVersion: String,
         versionOf: (JSONObject) -> String
     ): List<LoaderBuild> {
-        val array = org.json.JSONArray(getText(endpoint))
+        val array = JSONArray(getText(endpoint))
         return buildList {
             for (i in 0 until array.length()) {
                 val item = array.getJSONObject(i)
-                add(LoaderBuild(loader, versionOf(item), item.optString("version", "")))
+                add(LoaderBuild(loader, versionOf(item), gameVersion))
             }
         }.distinctBy { it.version }
     }
@@ -70,14 +74,17 @@ class VersionCatalogRepository {
     }
 
     private fun neoForgeBuilds(gameVersion: String): List<LoaderBuild> {
-        // NeoForge version families encode the Minecraft minor line:
-        // 1.20.1 uses 20.1.x; 1.21 uses 21.x; 1.21.1 uses 21.1.x.
+        // NeoForge version families encode the Minecraft minor line.
         val family = when {
             gameVersion.startsWith("1.20.1") -> "20.1."
             gameVersion.startsWith("1.20.2") -> "20.2."
             gameVersion.startsWith("1.20.4") -> "20.4."
             gameVersion.startsWith("1.21.1") -> "21.1."
-            gameVersion.startsWith("1.21.") -> "21."
+            gameVersion.startsWith("1.21.3") -> "21.3."
+            gameVersion.startsWith("1.21.4") -> "21.4."
+            gameVersion.startsWith("1.21.5") -> "21.5."
+            gameVersion.startsWith("1.21.6") -> "21.6."
+            gameVersion.startsWith("1.21.8") -> "21.8."
             gameVersion == "1.21" -> "21."
             else -> return emptyList()
         }
