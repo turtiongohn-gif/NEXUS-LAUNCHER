@@ -66,6 +66,6 @@ class ProfileStore(context: Context) {
     }
 
     private companion object {
-        const val KEY_PROFILES = "profiles_json"
+        const val KEY_PROFILES = "profiles_json"\n        const val KEY_ACTIVE_PROFILE = "active_profile_id"
     }
 }
