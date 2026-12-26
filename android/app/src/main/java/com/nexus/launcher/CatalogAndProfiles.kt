@@ -53,7 +53,7 @@ fun CatalogAndProfiles() {
     var selectedLoader by remember { mutableStateOf(Loader.VANILLA) }
     var loaderBuilds by remember { mutableStateOf<List<LoaderBuild>>(emptyList()) }
     var selectedBuild by remember { mutableStateOf<LoaderBuild?>(null) }
-    var profiles by remember { mutableStateOf(profileStore.all()) }
+    var profiles by remember { mutableStateOf(profileStore.all()) }\n    var activeProfileId by remember { mutableStateOf(profileStore.activeId()) }
     var profileName by remember { mutableStateOf("Моя сборка") }
     var versionMenuOpen by remember { mutableStateOf(false) }
     var buildMenuOpen by remember { mutableStateOf(false) }
@@ -132,7 +132,7 @@ fun CatalogAndProfiles() {
                 Text(if (selectedVersion.isBlank()) "Выбрать версию" else selectedVersion)
             }
             DropdownMenu(expanded = versionMenuOpen, onDismissRequest = { versionMenuOpen = false }) {
-                versions.take(80).forEach { version ->
+                versions.forEach { version ->
                     DropdownMenuItem(
                         text = { Text("${version.id} · ${version.type}") },
                         onClick = {
@@ -176,7 +176,7 @@ fun CatalogAndProfiles() {
                         Text(selectedBuild?.version ?: "Выбрать сборку")
                     }
                     DropdownMenu(expanded = buildMenuOpen, onDismissRequest = { buildMenuOpen = false }) {
-                        loaderBuilds.take(60).forEach { build ->
+                        loaderBuilds.forEach { build ->
                             DropdownMenuItem(
                                 text = { Text(build.version) },
                                 onClick = {
