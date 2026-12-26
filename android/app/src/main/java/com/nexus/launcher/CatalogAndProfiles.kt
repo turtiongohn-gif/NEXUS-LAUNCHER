@@ -211,7 +211,8 @@ fun CatalogAndProfiles() {
                 val buildVersion = selectedBuild?.version.orEmpty()
                 profileStore.add(profileName, selectedVersion, selectedLoader, buildVersion)
                 profiles = profileStore.all()
-                infoMessage = "Профиль сохранён на устройстве."
+                activeProfileId = profileStore.activeId()
+                infoMessage = "Профиль сохранён и выбран активным."
             },
             enabled = canSave,
             modifier = Modifier.fillMaxWidth()
@@ -240,10 +241,17 @@ fun CatalogAndProfiles() {
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
-                        TextButton(onClick = {
-                            profileStore.remove(profile.id)
-                            profiles = profileStore.all()
-                        }) { Text("Удалить") }
+                        Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
+                            TextButton(onClick = {
+                                profileStore.setActive(profile.id)
+                                activeProfileId = profileStore.activeId()
+                            }) { Text(if (activeProfileId == profile.id) "Активен" else "Выбрать") }
+                            TextButton(onClick = {
+                                profileStore.remove(profile.id)
+                                profiles = profileStore.all()
+                                activeProfileId = profileStore.activeId()
+                            }) { Text("Удалить") }
+                        }
                     }
                 }
             }
