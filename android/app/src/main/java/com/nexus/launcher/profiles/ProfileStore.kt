@@ -31,6 +31,14 @@ class ProfileStore(context: Context) {
         }
     }
 
+    fun activeId(): String? = preferences.getString(KEY_ACTIVE_PROFILE, null)
+
+    fun setActive(id: String) {
+        if (all().any { it.id == id }) {
+            preferences.edit().putString(KEY_ACTIVE_PROFILE, id).apply()
+        }
+    }
+
     fun add(name: String, gameVersion: String, loader: Loader, loaderVersion: String): LauncherProfile {
         val profile = LauncherProfile(
             id = UUID.randomUUID().toString(),
@@ -42,11 +50,15 @@ class ProfileStore(context: Context) {
         )
         val profiles = all().toMutableList().apply { add(0, profile) }
         save(profiles)
+        setActive(profile.id)
         return profile
     }
 
     fun remove(id: String) {
         save(all().filterNot { it.id == id })
+        if (activeId() == id) {
+            preferences.edit().remove(KEY_ACTIVE_PROFILE).apply()
+        }
     }
 
     private fun save(profiles: List<LauncherProfile>) {
@@ -66,6 +78,7 @@ class ProfileStore(context: Context) {
     }
 
     private companion object {
-        const val KEY_PROFILES = "profiles_json"\n        const val KEY_ACTIVE_PROFILE = "active_profile_id"
+        const val KEY_PROFILES = "profiles_json"
+        const val KEY_ACTIVE_PROFILE = "active_profile_id"
     }
 }
