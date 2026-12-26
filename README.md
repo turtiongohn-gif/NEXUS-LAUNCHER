@@ -1,36 +1,42 @@
 # NEXUS LAUNCHER
 
-A cross-platform companion experience for Minecraft Java Edition, with an Android-first launcher roadmap and an iOS companion app.
+An independent Android-first Minecraft Java launcher project with an iOS companion roadmap.
 
-## Project status
+## Current status — 0.2.0-alpha
 
-**Early scaffold — not yet a playable Minecraft launcher.**
+- Android Kotlin + Jetpack Compose interface.
+- Mojang Java version manifest reader.
+- Fabric and Quilt loader metadata discovery.
+- Forge recommended/latest build discovery.
+- NeoForge Maven metadata discovery for explicitly mapped Minecraft version families.
+- Local launcher profile creation and deletion using Android SharedPreferences.
+- GitHub Actions workflow for Android debug APK assembly.
 
-- Android: Kotlin + Jetpack Compose starter app.
-- iOS: SwiftUI companion starter source.
-- Shared product direction: version catalog, device diagnostics, compatible optimization profiles, and measured performance reporting.
+**This is still a metadata and profile-management milestone, not yet a playable launcher.** The app does not download game assets, install loaders, authenticate Microsoft accounts, or launch Minecraft.
 
-## Important platform note
+## Metadata sources
 
-Minecraft Java Edition can be launched on Android with a compatible runtime/launcher implementation, subject to Minecraft account authentication, licensing, runtime, and distribution requirements. iOS does not provide a supported general-purpose path for launching the desktop Java client; the iOS target is therefore a companion app, not a Java game launcher.
+- Mojang: `https://piston-meta.mojang.com/mc/game/version_manifest_v2.json`
+- Fabric: `https://meta.fabricmc.net/v2/versions/loader/{gameVersion}`
+- Quilt: `https://meta.quiltmc.org/v3/versions/loader/{gameVersion}`
+- Forge: `https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json`
+- NeoForge: Maven metadata at `https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml`
 
-## FPS estimates
-
-The app must not present invented FPS values as benchmarks. Device details and a capability profile can be shown first; FPS estimates should only be displayed after a reproducible in-game benchmark, with the Minecraft version, renderer, resolution, settings, and test conditions attached.
+Metadata endpoints and availability can change. NeoForge support is intentionally limited to version families with an explicit mapping; unsupported versions return no builds instead of guessing.
 
 ## Android build
 
-Open the `android/` directory in Android Studio (recent stable version) and sync Gradle. The starter app uses Android Gradle Plugin 8.7.3, Kotlin 2.0.21, and Compose.
+Open `android/` in Android Studio, sync Gradle, and run the `app` configuration. The GitHub Actions workflow builds `:app:assembleDebug` on pushes and pull requests touching Android sources.
 
-## Roadmap
+## Next milestones
 
-1. Liquid-glass-inspired Android UI and device diagnostics.
-2. Version metadata and profile management.
-3. Runtime and account-authentication integration.
-4. Loader-aware mod compatibility and safe optimization recommendations.
-5. In-game benchmark collection and FPS reporting.
-6. iOS companion screens.
+1. Validate build and test metadata parsing on device/emulator.
+2. Resolve loader dependencies and install profiles safely.
+3. Add Microsoft device-code authentication without handling passwords.
+4. Integrate a compatible Android Java runtime and game launch pipeline.
+5. Add real in-game benchmark capture before presenting FPS estimates.
+6. Continue the iOS companion app (not a Java game launcher).
 
-## Legal and safety
+## Legal
 
-NEXUS LAUNCHER is an independent community project and is not affiliated with or endorsed by Mojang or Microsoft. Users must provide their own legitimate Minecraft access. Do not redistribute proprietary game files or credentials.
+NEXUS is not affiliated with Mojang or Microsoft. Users must have legitimate Minecraft access. Do not redistribute proprietary game files or credentials.
