@@ -22,7 +22,8 @@ class VersionCatalogRepository {
                         id = item.getString("id"),
                         type = item.optString("type", "unknown"),
                         releaseTime = item.optString("releaseTime"),
-                        url = item.getString("url")
+                        url = item.getString("url"),
+                        sha1 = item.optString("sha1")
                     )
                 )
             }
