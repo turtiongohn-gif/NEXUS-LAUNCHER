@@ -8,7 +8,8 @@ data class GameVersion(
     val id: String,
     val type: String,
     val releaseTime: String,
-    val url: String
+    val url: String,
+    val sha1: String = ""
 )
 
 data class LoaderBuild(
