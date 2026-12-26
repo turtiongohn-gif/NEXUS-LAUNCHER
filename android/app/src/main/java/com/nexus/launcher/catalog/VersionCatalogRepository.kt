@@ -64,37 +64,43 @@ class VersionCatalogRepository {
     }
 
     private fun forgeBuilds(gameVersion: String): List<LoaderBuild> {
-        val promotions = JSONObject(getText(FORGE_PROMOTIONS)).optJSONObject("promos") ?: return emptyList()
-        val keys = listOf("$gameVersion-recommended", "$gameVersion-latest")
-        return keys.mapNotNull { key ->
-            promotions.optString(key, "").takeIf { it.isNotBlank() }?.let {
-                LoaderBuild(Loader.FORGE, it, gameVersion)
+        val xml = getText(FORGE_MAVEN)
+        val nodes = secureXmlFactory().newDocumentBuilder()
+            .parse(xml.byteInputStream())
+            .getElementsByTagName("version")
+        val allVersions = buildList {
+            for (i in 0 until nodes.length) {
+                val value = nodes.item(i).textContent.trim()
+                val prefix = "$gameVersion-"
+                if (value.startsWith(prefix)) add(value.removePrefix(prefix))
             }
-        }.distinctBy { it.version }
+        }.distinct().sortedDescending()
+
+        // Keep recommended/latest promotions at the top when available.
+        val promotions = JSONObject(getText(FORGE_PROMOTIONS)).optJSONObject("promos")
+        val preferred = listOf(
+            promotions?.optString("$gameVersion-recommended", "").orEmpty(),
+            promotions?.optString("$gameVersion-latest", "").orEmpty()
+        ).filter { it.isNotBlank() }
+        val ordered = (preferred + allVersions).distinct()
+        return ordered.map { LoaderBuild(Loader.FORGE, it, gameVersion) }
     }
 
     private fun neoForgeBuilds(gameVersion: String): List<LoaderBuild> {
-        // NeoForge version families encode the Minecraft minor line.
+        // NeoForge artifact versions follow the Minecraft minor line, e.g. 21.1.x.
+        val parts = gameVersion.split(".")
+        if (parts.size < 2 || parts[0] != "1") return emptyList()
+        val minor = parts[1]
+        val patch = parts.getOrNull(2)
         val family = when {
-            gameVersion.startsWith("1.20.1") -> "20.1."
-            gameVersion.startsWith("1.20.2") -> "20.2."
-            gameVersion.startsWith("1.20.4") -> "20.4."
-            gameVersion.startsWith("1.21.1") -> "21.1."
-            gameVersion.startsWith("1.21.3") -> "21.3."
-            gameVersion.startsWith("1.21.4") -> "21.4."
-            gameVersion.startsWith("1.21.5") -> "21.5."
-            gameVersion.startsWith("1.21.6") -> "21.6."
-            gameVersion.startsWith("1.21.8") -> "21.8."
-            gameVersion == "1.21" -> "21."
+            minor == "20" && patch in setOf("1", "2", "4") -> "20.$patch."
+            minor == "21" && patch != null -> "21.$patch."
+            minor == "21" && patch == null -> "21."
             else -> return emptyList()
         }
+
         val xml = getText(NEOFORGE_MAVEN)
-        val factory = DocumentBuilderFactory.newInstance().apply {
-            setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
-            setFeature("http://xml.org/sax/features/external-general-entities", false)
-            setFeature("http://xml.org/sax/features/external-parameter-entities", false)
-        }
-        val nodes = factory.newDocumentBuilder()
+        val nodes = secureXmlFactory().newDocumentBuilder()
             .parse(xml.byteInputStream())
             .getElementsByTagName("version")
         val versions = buildList {
@@ -105,6 +111,13 @@ class VersionCatalogRepository {
         }.distinct().sortedDescending()
         return versions.map { LoaderBuild(Loader.NEOFORGE, it, gameVersion) }
     }
+
+    private fun secureXmlFactory(): DocumentBuilderFactory =
+        DocumentBuilderFactory.newInstance().apply {
+            setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+            setFeature("http://xml.org/sax/features/external-general-entities", false)
+            setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+        }
 
     private fun getText(address: String): String {
         val connection = URL(address).openConnection() as HttpURLConnection
@@ -125,6 +138,8 @@ class VersionCatalogRepository {
             "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
         const val FORGE_PROMOTIONS =
             "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json"
+        const val FORGE_MAVEN =
+            "https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml"
         const val NEOFORGE_MAVEN =
             "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml"
     }
